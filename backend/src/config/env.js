@@ -28,7 +28,7 @@ const env = Object.freeze({
       : "https://api.openai.com/v1/chat/completions"),
   llmModel:
     process.env.LLM_MODEL ||
-    (process.env.GROQ_API_KEY ? "llama-3.3-70b-versatile" : "gpt-4.1-mini"),
+    (process.env.GROQ_API_KEY ? "openai/gpt-oss-120b" : "gpt-4.1-mini"),
   llmTimeoutMs: Number(process.env.LLM_TIMEOUT_MS || 30000),
   defaultQueryLimit: Number(process.env.DEFAULT_QUERY_LIMIT || 200),
 });
