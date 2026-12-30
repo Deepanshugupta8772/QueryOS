@@ -1309,3 +1309,9 @@ kbd {
     display: none;
   }
 }
+
+.app-shell { grid-template-rows: var(--header-height) minmax(0, 1fr); }
+.work-area { grid-template-rows: minmax(0, 1fr); }
+.details-footer { display: flex; }
+.details-footer button { flex: 1; }
+.details-footer button:disabled { cursor: default; opacity: 0.5; }
