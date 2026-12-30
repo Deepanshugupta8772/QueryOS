@@ -89,7 +89,7 @@ function AssistantMessage({ message }) {
   return (
     <>
       <div className="chat-agent">
-        <span className="chat-agent__avatar">S</span>
+        <span className="chat-agent__avatar">Q</span>
         <div className="chat-agent__meta">
           <strong>QueryOS AI</strong>
           <span>Graph Agent</span>
@@ -124,7 +124,7 @@ function AssistantMessage({ message }) {
   );
 }
 
-export default function Chat() {
+export default function Chat({ suggestion }) {
   const threadRef = useRef(null);
   const [draft, setDraft] = useState(DEFAULT_QUERY);
   const [loading, setLoading] = useState(false);
@@ -187,6 +187,10 @@ export default function Chat() {
   );
 
   useEffect(() => {
+    if (suggestion) setDraft(suggestion.text);
+  }, [suggestion]);
+
+  useEffect(() => {
     if (!threadRef.current) {
       return;
     }
@@ -245,7 +249,7 @@ export default function Chat() {
         {loading ? (
           <article className="chat-message chat-message--assistant">
             <div className="chat-agent">
-              <span className="chat-agent__avatar">S</span>
+              <span className="chat-agent__avatar">Q</span>
               <div className="chat-agent__meta">
                 <strong>QueryOS AI</strong>
                 <span>Graph Agent</span>

@@ -4,27 +4,16 @@ import Chat from "../Chat";
 import Graph from "../Graph";
 
 const ENTITY_TYPES = [
-  { color: "#3478f6", count: 25, label: "Customers", type: "business_partner" },
-  { color: "#20b486", count: 89, label: "Sales Orders", type: "sales_order" },
-  { color: "#9b5de5", count: 24, label: "Products", type: "product" },
-  { color: "#ff8a1f", count: 25, label: "Deliveries", type: "delivery" },
-  { color: "#f04444", count: 77, label: "Invoices", type: "billing" },
-  { color: "#22b8c7", count: 51, label: "Payments", type: "payment" },
-  { color: "#6755cc", count: 75, label: "Journal Entries", type: "accounting" },
+  { color: "#3478f6", label: "Customers", type: "business_partner" },
+  { color: "#20b486", label: "Sales Orders", type: "sales_order" },
+  { color: "#9b5de5", label: "Products", type: "product" },
+  { color: "#ff8a1f", label: "Deliveries", type: "delivery" },
+  { color: "#f04444", label: "Invoices", type: "billing" },
+  { color: "#22b8c7", label: "Payments", type: "payment" },
+  { color: "#6755cc", label: "Journal Entries", type: "accounting" },
 ];
 
-const ANALYTICS = [
-  { change: "▲ 12.5%", label: "Orders Created", note: "vs last 30 days", tone: "up", value: "1,254" },
-  { change: "▲ 8.2%", label: "Invoices Generated", note: "vs last 30 days", tone: "up", value: "1,190" },
-  { change: "▲ 9.1%", label: "Payments Received", note: "vs last 30 days", tone: "up", value: "1,139" },
-  { change: "▼ 3.7%", label: "Pending Invoices", note: "vs last 30 days", tone: "down", value: "51" },
-  { change: "◆ 6.4%", label: "Average Cycle Time", note: "vs last 30 days", tone: "down", value: "4.3 days" },
-  { change: "▲ 15.3%", label: "Revenue at Risk", note: "vs last 30 days", tone: "up", value: "₹2.34M" },
-  { label: "Top Delayed Customers", link: "View list", value: "7" },
-  { label: "Payment Bottlenecks", link: "View details", value: "3" },
-];
-
-const DETAIL_TABS = ["Overview", "Relationships", "Timeline", "Insights", "Raw Data"];
+const DETAIL_TABS = ["Overview", "Raw Data"];
 
 function Icon({ name, size = 16 }) {
   const paths = {
@@ -74,48 +63,17 @@ function Sidebar({ collapsed, hiddenTypes, onToggle, onToggleType }) {
     <aside className={`entity-sidebar ${collapsed ? "is-collapsed" : ""}`}>
       {!collapsed ? (
         <>
-          <nav className="primary-nav">
-            <button type="button"><Icon name="overview" /> Overview</button>
-          </nav>
-
-          <section className="sidebar-group">
-            <h3>Process Explorer</h3>
-            <button className="sidebar-nav-item is-active" type="button"><Icon name="path" /> Process Map</button>
-            <button className="sidebar-nav-item" type="button"><Icon name="path" /> Path Finder</button>
-            <button className="sidebar-nav-item" type="button"><Icon name="grid" /> Entity Explorer</button>
-            <button className="sidebar-nav-item" type="button"><Icon name="bookmark" /> Bookmarks</button>
-          </section>
-
           <section className="sidebar-group entity-type-group">
             <h3>Entity Types</h3>
-            <label className="sidebar-search">
-              <Icon name="search" size={14} />
-              <input placeholder="Search entity types" type="search" />
-            </label>
             <div className="entity-filters">
               {ENTITY_TYPES.map((entity) => (
                 <label key={entity.type}>
                   <input checked={!hiddenTypes.has(entity.type)} onChange={() => onToggleType(entity.type)} type="checkbox" />
                   <span className="entity-filter__dot" style={{ background: entity.color }} />
                   <span>{entity.label}</span>
-                  <small>{entity.count}</small>
                 </label>
               ))}
             </div>
-          </section>
-
-          <section className="sidebar-group">
-            <h3>Quick Filters</h3>
-            <button className="filter-row" type="button"><Icon name="filter" /> Payment exceptions <small>12</small></button>
-            <button className="filter-row" type="button"><Icon name="filter" /> Revenue at risk <small>8</small></button>
-            <button className="filter-row" type="button"><Icon name="filter" /> Delayed deliveries <small>5</small></button>
-          </section>
-
-          <section className="sidebar-group recent-group">
-            <h3>Recent Investigations</h3>
-            <button type="button"><Icon name="history" /><span>Delayed payments - North region<small>10 Jun 2026</small></span></button>
-            <button type="button"><Icon name="history" /><span>Invoice exceptions - Q2<small>9 Jun 2026</small></span></button>
-            <button type="button"><Icon name="history" /><span>Customer 1000044 document flow<small>8 Jun 2026</small></span></button>
           </section>
 
           <button className="collapse-button" onClick={onToggle} type="button"><Icon name="collapse" /> Collapse</button>
@@ -123,10 +81,6 @@ function Sidebar({ collapsed, hiddenTypes, onToggle, onToggleType }) {
       ) : (
         <div className="collapsed-nav">
           <button onClick={onToggle} type="button"><Icon name="chevron" /></button>
-          <button type="button"><Icon name="overview" /></button>
-          <button type="button"><Icon name="path" /></button>
-          <button type="button"><Icon name="grid" /></button>
-          <button type="button"><Icon name="bookmark" /></button>
         </div>
       )}
     </aside>
@@ -134,30 +88,14 @@ function Sidebar({ collapsed, hiddenTypes, onToggle, onToggleType }) {
 }
 
 function DetailRows({ node }) {
-  const details = node?.details || {};
-  const isBilling = !node || node.type === "billing";
-  const rows = isBilling
-    ? [
-        ["Invoice Number", details.billingDocument || "INV-1204"],
-        ["Customer", details.soldToParty || "ABC Industries", "link"],
-        ["Amount", details.totalNetAmount ? `₹${details.totalNetAmount}` : "₹145,000.00"],
-        ["Currency", details.transactionCurrency || "INR"],
-        ["Status", "Pending", "status"],
-        ["Created On", details.billingDocumentDate || "10 Jun 2026"],
-        ["Due Date", "25 Jun 2026"],
-        ["Invoice Type", details.billingDocumentType || "Standard Invoice"],
-        ["Company Code", details.companyCode || "1000"],
-        ["Billing Document", details.billingDocument || "INV-1204"],
-        ["Fiscal Year", details.fiscalYear || "2026"],
-      ]
-    : Object.entries(details).slice(0, 11).map(([key, value]) => [formatLabel(key), displayValue(value)]);
+  const rows = Object.entries(node.details || {}).slice(0, 11);
 
   return (
     <dl className="detail-rows">
-      {rows.map(([label, value, treatment]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd className={treatment ? `is-${treatment}` : ""}>{value}</dd>
+      {rows.map(([key, value]) => (
+        <div key={key}>
+          <dt>{formatLabel(key)}</dt>
+          <dd>{value && typeof value === "object" ? JSON.stringify(value) : displayValue(value)}</dd>
         </div>
       ))}
     </dl>
@@ -166,15 +104,13 @@ function DetailRows({ node }) {
 
 function DetailsPanel({ node, onAnalyze }) {
   const [activeTab, setActiveTab] = useState("Overview");
-  const title = node ? `${formatLabel(node.type)} #${node.entityId}` : "Invoice #INV-1204";
 
   useEffect(() => setActiveTab("Overview"), [node?.id]);
 
   return (
     <aside className="details-panel">
       <header className="details-header">
-        <h2>{title}</h2>
-        <button className="bare-icon" title="Close details" type="button"><Icon name="x" /></button>
+        <h2>{node ? `${formatLabel(node.type)} #${node.entityId}` : "No record selected"}</h2>
       </header>
       <nav className="details-tabs">
         {DETAIL_TABS.map((tab) => (
@@ -183,71 +119,19 @@ function DetailsPanel({ node, onAnalyze }) {
       </nav>
 
       <div className="details-content">
-        {activeTab === "Overview" ? (
-          <>
-            <DetailRows node={node} />
-            <section className="related-block">
-              <header><strong>Related Orders (2)</strong><button type="button">View all</button></header>
-              <a href="#order">SO-1044</a>
-              <a href="#order">SO-1048</a>
-            </section>
-            <section className="related-block">
-              <header><strong>Related Payments</strong><button type="button">View all</button></header>
-              <span>2 payments</span>
-              <small>₹95,000.00 received</small>
-            </section>
-            <section className="related-block">
-              <header><strong>Connected Documents</strong><button type="button">View all</button></header>
-              <span>14 documents</span>
-            </section>
-          </>
-        ) : activeTab === "Raw Data" ? (
-          <pre className="raw-data">{JSON.stringify(node?.details || {}, null, 2)}</pre>
+        {!node ? (
+          <p>Click a node in the graph to see its details.</p>
+        ) : activeTab === "Overview" ? (
+          <DetailRows node={node} />
         ) : (
-          <div className="tab-placeholder">
-            <Icon name={activeTab === "Relationships" ? "link" : "history"} size={24} />
-            <strong>{activeTab}</strong>
-            <span>Select and explore connected process data.</span>
-          </div>
+          <pre className="raw-data">{JSON.stringify(node.details || {}, null, 2)}</pre>
         )}
       </div>
 
       <footer className="details-footer">
-        <button type="button"><Icon name="link" /> Path Finder</button>
-        <button className="primary-action" onClick={onAnalyze} type="button"><Icon name="spark" /> Analyze</button>
-        <button className="square-action" type="button"><Icon name="more" /></button>
+        <button className="primary-action" disabled={!node} onClick={onAnalyze} type="button"><Icon name="spark" /> Analyze</button>
       </footer>
     </aside>
-  );
-}
-
-function AnalyticsStrip() {
-  return (
-    <section className="analytics-strip">
-      <h2>Process Health Overview</h2>
-      <div className="analytics-grid">
-        {ANALYTICS.map((metric) => (
-          <article className="metric-card" key={metric.label}>
-            <span>{metric.label}</span>
-            <div><strong>{metric.value}</strong>{metric.change ? <small className={metric.tone}>{metric.change}</small> : null}</div>
-            {metric.link ? <a href="#metric">{metric.link}</a> : <small className="metric-note">{metric.note}</small>}
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CommandPalette({ onClose }) {
-  return (
-    <div className="command-backdrop" onMouseDown={onClose}>
-      <div className="command-palette" onMouseDown={(event) => event.stopPropagation()}>
-        <label><Icon name="search" /><input autoFocus placeholder="Search entities, orders, invoices..." /><kbd>Esc</kbd></label>
-        <button type="button"><Icon name="path" /> Open Path Finder</button>
-        <button type="button"><Icon name="grid" /> Browse Entity Explorer</button>
-        <button type="button"><Icon name="download" /> Export current graph</button>
-      </div>
-    </div>
   );
 }
 
@@ -256,16 +140,11 @@ export default function App() {
   const [selectedNode, setSelectedNode] = useState(null);
   const [hiddenTypes, setHiddenTypes] = useState(new Set());
   const [aiOpen, setAiOpen] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
+  const [suggestion, setSuggestion] = useState(null);
 
   useEffect(() => {
     function handleKeyDown(event) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setCommandOpen(true);
-      }
       if (event.key === "Escape") {
-        setCommandOpen(false);
         setAiOpen(false);
       }
     }
@@ -281,27 +160,18 @@ export default function App() {
     });
   }
 
+  function analyze() {
+    const type = formatLabel(selectedNode.type).toLowerCase();
+    setSuggestion({ text: `Show details for ${type} ${selectedNode.entityId}` });
+    setAiOpen(true);
+  }
+
   return (
     <div className="app-shell">
       <header className="enterprise-header">
         <div className="product-brand">
           <span className="product-mark">QOS</span>
           <h1>Order-to-Cash Process Explorer</h1>
-        </div>
-        <div className="dataset-metadata">
-          <span>Dataset: SAP ECC Production</span>
-          <span>551 Entities</span>
-          <span>1,089 Relationships</span>
-          <span>Last sync: 2 min ago</span>
-          <span className="connection-state"><i /> Connected</span>
-        </div>
-        <div className="header-tools">
-          <button className="global-search" onClick={() => setCommandOpen(true)} type="button">
-            <Icon name="search" /><span>Search entities, orders, invoices...</span><kbd>Ctrl + K</kbd>
-          </button>
-          <button className="header-icon" type="button"><Icon name="help" /></button>
-          <button className="header-icon has-indicator" type="button"><Icon name="bell" /></button>
-          <button className="user-profile" type="button">DS</button>
         </div>
       </header>
 
@@ -316,23 +186,17 @@ export default function App() {
                 <Graph hiddenTypes={hiddenTypes} onSelectionChange={setSelectedNode} />
               </div>
             </section>
-            <DetailsPanel node={selectedNode} onAnalyze={() => setAiOpen(true)} />
+            <DetailsPanel node={selectedNode} onAnalyze={analyze} />
           </div>
-          <AnalyticsStrip />
         </section>
       </main>
 
-      <footer className="app-footer"><span>© 2026 QueryOS Technologies</span><div><a href="#privacy">Privacy Policy</a><i /> <a href="#terms">Terms of Use</a></div></footer>
-
-      {aiOpen ? (
-        <div className="ai-sheet-backdrop" onMouseDown={() => setAiOpen(false)}>
-          <aside className="ai-sheet" onMouseDown={(event) => event.stopPropagation()}>
-            <header><div><span>Analysis Assistant</span><strong>Ask about this process</strong></div><button onClick={() => setAiOpen(false)} type="button"><Icon name="x" /></button></header>
-            <Chat />
-          </aside>
-        </div>
-      ) : null}
-      {commandOpen ? <CommandPalette onClose={() => setCommandOpen(false)} /> : null}
+      <div className="ai-sheet-backdrop" style={{ display: aiOpen ? undefined : "none" }} onMouseDown={() => setAiOpen(false)}>
+        <aside className="ai-sheet" onMouseDown={(event) => event.stopPropagation()}>
+          <header><div><span>Analysis Assistant</span><strong>Ask about this process</strong></div><button onClick={() => setAiOpen(false)} type="button"><Icon name="x" /></button></header>
+          <Chat suggestion={suggestion} />
+        </aside>
+      </div>
     </div>
   );
 }

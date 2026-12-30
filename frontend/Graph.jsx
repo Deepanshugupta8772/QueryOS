@@ -83,7 +83,7 @@ const NODE_GROUPS = {
   delivery: "Deliveries",
   delivery_item: "Deliveries",
   payment: "Payments",
-  plant: "Deliveries",
+  plant: "Products",
   product: "Products",
   product_description: "Products",
   product_plant: "Products",
@@ -457,12 +457,16 @@ export default function Graph({
 
   const selectedNode =
     graphData.nodes.find((node) => node.id === selectedNodeId) || null;
+  const isHidden = useCallback(
+    (type) => [...hiddenTypes].some((hidden) => NODE_GROUPS[hidden] === NODE_GROUPS[type]),
+    [hiddenTypes]
+  );
   const visibleGraphData = useMemo(() => {
     if (!hiddenTypes.size) {
       return graphData;
     }
 
-    const visibleNodes = graphData.nodes.filter((node) => !hiddenTypes.has(node.type));
+    const visibleNodes = graphData.nodes.filter((node) => !isHidden(node.type));
     const visibleNodeIds = new Set(visibleNodes.map((node) => node.id));
 
     return {
@@ -472,7 +476,7 @@ export default function Graph({
         return visibleNodeIds.has(normalizedLink.source) && visibleNodeIds.has(normalizedLink.target);
       }),
     };
-  }, [graphData, hiddenTypes]);
+  }, [graphData, hiddenTypes, isHidden]);
   const detailEntries = buildDetailEntries(selectedNode);
   const graphSummary = summarizeGraphData(graphData);
   const graphSummaryEntries = Object.entries(graphSummary).sort(([leftType], [rightType]) => {
@@ -758,11 +762,11 @@ export default function Graph({
   }, [onSelectionChange, selectedNode]);
 
   useEffect(() => {
-    if (selectedNode && hiddenTypes.has(selectedNode.type)) {
+    if (selectedNode && isHidden(selectedNode.type)) {
       selectedNodeIdRef.current = "";
       setSelectedNodeId("");
     }
-  }, [hiddenTypes, selectedNode]);
+  }, [isHidden, selectedNode]);
 
   useEffect(() => {
     expandedNodeIdsRef.current = new Set();
@@ -778,10 +782,6 @@ export default function Graph({
     <section className="map-stage">
       <div className="map-toolbar">
         <div className="map-toolbar__left">
-          <button className="control-button control-button--wide" type="button">
-            <span>⌁</span> Layout: Force directed <span>⌄</span>
-          </button>
-          <button className="control-button" type="button">▽ Filters</button>
           <button
             className="control-button"
             onClick={() => setSummaryVisible((currentValue) => !currentValue)}
@@ -799,7 +799,6 @@ export default function Graph({
           >
             −
           </button>
-          <button className="control-button zoom-value" type="button">100%⌄</button>
           <button
             className="control-button control-button--icon"
             onClick={() => handleZoom(1.25)}
@@ -807,8 +806,6 @@ export default function Graph({
           >
             +
           </button>
-          <button className="control-button control-button--icon" type="button">↗</button>
-          <button className="control-button control-button--icon" type="button">⇩</button>
         </div>
       </div>
 
@@ -822,19 +819,6 @@ export default function Graph({
 
       <div className="map-surface">
         <div className="map-canvas" ref={graphContainerRef} />
-        <div className="map-minimap" aria-hidden="true">
-          {Array.from({ length: 74 }, (_, index) => (
-            <i
-              key={index}
-              style={{
-                background: ["#3478f6", "#20b486", "#9b5de5", "#ff8a1f", "#f04444", "#22b8c7"][index % 6],
-                left: `${9 + ((index * 37) % 82)}%`,
-                top: `${10 + ((index * 53) % 77)}%`,
-              }}
-            />
-          ))}
-        </div>
-
         {summaryVisible ? (
           <div className="map-summary">
             <div className="map-summary__totals">
